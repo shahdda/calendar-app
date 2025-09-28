@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block title %}حذف {{ event.title }} - تقويم المواعيد{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-trash me-2"></i>
+                    تأكيد الحذف
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-4">
+                    <i class="fas fa-exclamation-triangle fa-5x text-warning mb-3"></i>
+                    <h5>هل أنت متأكد من حذف هذا الحدث؟</h5>
+                    <p class="text-muted">لا يمكن التراجع عن هذا الإجراء</p>
+                </div>
+
+                <!-- Event Details -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title text-primary">{{ event.title }}</h5>
+                        
+                        <div class="row">
+                            <div class="col-6">
+                                <small class="text-muted">التاريخ:</small>
+                                <br>
+                                <strong>{{ event.start_datetime|date:"Y-m-d" }}</strong>
+                            </div>
+                            <div class="col-6">
+                                {% if not event.is_all_day %}
+                                    <small class="text-muted">الوقت:</small>
+                                    <br>
+                                    <strong>{{ event.start_datetime|date:"H:i" }} - {{ event.end_datetime|date:"H:i" }}</strong>
+                                {% else %}
+                                    <small class="text-muted">النوع:</small>
+                                    <br>
+                                    <strong>طوال اليوم</strong>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        {% if event.location %}
+                            <hr>
+                            <small class="text-muted">المكان:</small>
+                            <br>
+                            <strong>{{ event.location }}</strong>
+                        {% endif %}
+                        
+                        {% if event.description %}
+                            <hr>
+                            <small class="text-muted">الوصف:</small>
+                            <br>
+                            <p class="mb-0">{{ event.description|truncatewords:20 }}</p>
+                        {% endif %}
+                        
+                        <hr>
+                        <div class="d-flex justify-content-between">
+                            <span class="badge bg-{% if event.priority == 'high' %}danger{% elif event.priority == 'medium' %}warning{% else %}secondary{% endif %}">
+                                {{ event.get_priority_display }}
+                            </span>
+                            {% if event.is_today %}
+                                <span class="badge bg-info">اليوم</span>
+                            {% elif event.is_upcoming %}
+                                <span class="badge bg-success">قادم</span>
+                            {% else %}
+                                <span class="badge bg-secondary">منتهي</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                        <a href="{% url 'event_detail' event.id %}" class="btn btn-secondary me-md-2">
+                            <i class="fas fa-times me-1"></i>
+                            إلغاء
+                        </a>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-trash me-1"></i>
+                            نعم، احذف الحدث
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

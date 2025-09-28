@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ event.title }} - تقويم المواعيد{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <!-- Event Header -->
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h3 class="mb-0">
+                    <i class="fas fa-calendar-alt me-2"></i>
+                    {{ event.title }}
+                </h3>
+                <span class="badge bg-light text-dark fs-6">
+                    {{ event.get_priority_display }}
+                </span>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5 class="text-primary mb-3">
+                            <i class="fas fa-info-circle me-2"></i>
+                            تفاصيل الحدث
+                        </h5>
+                        
+                        <div class="mb-3">
+                            <strong>
+                                <i class="fas fa-calendar text-primary me-2"></i>
+                                التاريخ:
+                            </strong>
+                            <br>
+                            <span class="ms-4">{{ event.start_datetime|date:"l، d F Y" }}</span>
+                        </div>
+                        
+                        {% if not event.is_all_day %}
+                            <div class="mb-3">
+                                <strong>
+                                    <i class="fas fa-clock text-info me-2"></i>
+                                    الوقت:
+                                </strong>
+                                <br>
+                                <span class="ms-4">
+                                    من {{ event.start_datetime|date:"H:i" }} 
+                                    إلى {{ event.end_datetime|date:"H:i" }}
+                                </span>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <strong>
+                                    <i class="fas fa-hourglass-half text-warning me-2"></i>
+                                    المدة:
+                                </strong>
+                                <br>
+                                <span class="ms-4">{{ event.duration }}</span>
+                            </div>
+                        {% else %}
+                            <div class="mb-3">
+                                <strong>
+                                    <i class="fas fa-sun text-warning me-2"></i>
+                                    النوع:
+                                </strong>
+                                <br>
+                                <span class="ms-4">حدث طوال اليوم</span>
+                            </div>
+                        {% endif %}
+                        
+                        {% if event.location %}
+                            <div class="mb-3">
+                                <strong>
+                                    <i class="fas fa-map-marker-alt text-danger me-2"></i>
+                                    المكان:
+                                </strong>
+                                <br>
+                                <span class="ms-4">{{ event.location }}</span>
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <h5 class="text-success mb-3">
+                            <i class="fas fa-chart-line me-2"></i>
+                            حالة الحدث
+                        </h5>
+                        
+                        <div class="mb-3">
+                            <strong>الحالة:</strong>
+                            <br>
+                            {% if event.is_today %}
+                                <span class="badge bg-info fs-6">اليوم</span>
+                            {% elif event.is_upcoming %}
+                                <span class="badge bg-success fs-6">قادم</span>
+                            {% else %}
+                                <span class="badge bg-secondary fs-6">منتهي</span>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <strong>الأولوية:</strong>
+                            <br>
+                            <span class="badge bg-{% if event.priority == 'high' %}danger{% elif event.priority == 'medium' %}warning{% else %}secondary{% endif %} fs-6">
+                                {{ event.get_priority_display }}
+                            </span>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <strong>تاريخ الإنشاء:</strong>
+                            <br>
+                            <small class="text-muted">{{ event.created_at|date:"Y-m-d H:i" }}</small>
+                        </div>
+                        
+                        {% if event.updated_at != event.created_at %}
+                            <div class="mb-3">
+                                <strong>آخر تحديث:</strong>
+                                <br>
+                                <small class="text-muted">{{ event.updated_at|date:"Y-m-d H:i" }}</small>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                {% if event.description %}
+                    <hr>
+                    <h5 class="text-muted mb-3">
+                        <i class="fas fa-align-left me-2"></i>
+                        الوصف
+                    </h5>
+                    <div class="bg-light p-3 rounded">
+                        {{ event.description|linebreaks }}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="card">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-2">
+                        <a href="{% url 'edit_event' event.id %}" class="btn btn-warning w-100">
+                            <i class="fas fa-edit me-2"></i>
+                            تعديل الحدث
+                        </a>
+                    </div>
+                    <div class="col-md-6 mb-2">
+                        <a href="{% url 'delete_event' event.id %}" class="btn btn-danger w-100">
+                            <i class="fas fa-trash me-2"></i>
+                            حذف الحدث
+                        </a>
+                    </div>
+                </div>
+                <hr>
+                <div class="row">
+                    <div class="col-md-6 mb-2">
+                        <a href="{% url 'event_list' %}" class="btn btn-outline-primary w-100">
+                            <i class="fas fa-list me-2"></i>
+                            جميع الأحداث
+                        </a>
+                    </div>
+                    <div class="col-md-6 mb-2">
+                        <a href="{% url 'calendar_home' %}" class="btn btn-outline-secondary w-100">
+                            <i class="fas fa-home me-2"></i>
+                            الصفحة الرئيسية
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

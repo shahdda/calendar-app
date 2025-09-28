@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+
+{% block title %}جميع الأحداث - تقويم المواعيد{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>
+        <i class="fas fa-list me-2"></i>
+        جميع الأحداث
+    </h2>
+    <a href="{% url 'add_event' %}" class="btn btn-primary">
+        <i class="fas fa-plus me-1"></i>
+        إضافة حدث جديد
+    </a>
+</div>
+
+<!-- Search and Filter Form -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <label for="search" class="form-label">البحث</label>
+                <input type="text" class="form-control" id="search" name="search" 
+                       value="{{ search_query }}" placeholder="ابحث في العنوان، الوصف، أو المكان">
+            </div>
+            <div class="col-md-3">
+                <label for="date" class="form-label">التاريخ</label>
+                <input type="date" class="form-control" id="date" name="date" value="{{ date_filter }}">
+            </div>
+            <div class="col-md-3">
+                <label for="priority" class="form-label">الأولوية</label>
+                <select class="form-control" id="priority" name="priority">
+                    <option value="">جميع الأولويات</option>
+                    <option value="high" {% if priority_filter == 'high' %}selected{% endif %}>عالي</option>
+                    <option value="medium" {% if priority_filter == 'medium' %}selected{% endif %}>متوسط</option>
+                    <option value="low" {% if priority_filter == 'low' %}selected{% endif %}>منخفض</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-outline-primary me-2">
+                    <i class="fas fa-search"></i>
+                </button>
+                <a href="{% url 'event_list' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-times"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Events List -->
+{% if events %}
+    <div class="row">
+        {% for event in events %}
+            <div class="col-lg-6 mb-4">
+                <div class="card h-100 {% if event.is_today %}border-info{% elif event.is_upcoming %}border-success{% else %}border-secondary{% endif %}">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">{{ event.title }}</h5>
+                        <span class="badge bg-{% if event.priority == 'high' %}danger{% elif event.priority == 'medium' %}warning{% else %}secondary{% endif %}">
+                            {{ event.get_priority_display }}
+                        </span>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-2">
+                            <i class="fas fa-calendar text-primary me-2"></i>
+                            <strong>{{ event.start_datetime|date:"Y-m-d" }}</strong>
+                        </div>
+                        
+                        {% if not event.is_all_day %}
+                            <div class="mb-2">
+                                <i class="fas fa-clock text-info me-2"></i>
+                                {{ event.start_datetime|date:"H:i" }} - {{ event.end_datetime|date:"H:i" }}
+                            </div>
+                        {% else %}
+                            <div class="mb-2">
+                                <i class="fas fa-sun text-warning me-2"></i>
+                                طوال اليوم
+                            </div>
+                        {% endif %}
+                        
+                        {% if event.location %}
+                            <div class="mb-2">
+                                <i class="fas fa-map-marker-alt text-danger me-2"></i>
+                                {{ event.location }}
+                            </div>
+                        {% endif %}
+                        
+                        {% if event.description %}
+                            <div class="mb-3">
+                                <i class="fas fa-align-left text-muted me-2"></i>
+                                <small class="text-muted">{{ event.description|truncatewords:20 }}</small>
+                            </div>
+                        {% endif %}
+                        
+                        <div class="mb-2">
+                            {% if event.is_today %}
+                                <span class="badge bg-info">اليوم</span>
+                            {% elif event.is_upcoming %}
+                                <span class="badge bg-success">قادم</span>
+                            {% else %}
+                                <span class="badge bg-secondary">منتهي</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <div class="btn-group w-100" role="group">
+                            <a href="{% url 'event_detail' event.id %}" class="btn btn-outline-primary btn-sm">
+                                <i class="fas fa-eye me-1"></i>
+                                عرض
+                            </a>
+                            <a href="{% url 'edit_event' event.id %}" class="btn btn-outline-warning btn-sm">
+                                <i class="fas fa-edit me-1"></i>
+                                تعديل
+                            </a>
+                            <a href="{% url 'delete_event' event.id %}" class="btn btn-outline-danger btn-sm">
+                                <i class="fas fa-trash me-1"></i>
+                                حذف
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="text-center py-5">
+        <div class="mb-4">
+            <i class="fas fa-calendar-times fa-5x text-muted"></i>
+        </div>
+        <h4 class="text-muted mb-3">لا توجد أحداث</h4>
+        {% if search_query or date_filter or priority_filter %}
+            <p class="text-muted mb-3">لم يتم العثور على أحداث تطابق البحث المحدد</p>
+            <a href="{% url 'event_list' %}" class="btn btn-secondary me-2">
+                <i class="fas fa-times me-1"></i>
+                إزالة الفلاتر
+            </a>
+        {% else %}
+            <p class="text-muted mb-3">لم تقم بإضافة أي أحداث بعد</p>
+        {% endif %}
+        <a href="{% url 'add_event' %}" class="btn btn-primary">
+            <i class="fas fa-plus me-1"></i>
+            إضافة حدث جديد
+        </a>
+    </div>
+{% endif %}
+{% endblock %}

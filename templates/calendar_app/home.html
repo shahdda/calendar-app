@@ -1,0 +1,190 @@
+{% extends 'base.html' %}
+
+{% block title %}الصفحة الرئيسية - تقويم المواعيد{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Welcome Section -->
+    <div class="col-12">
+        <div class="jumbotron bg-gradient-primary text-white p-5 rounded mb-4">
+            <h1 class="display-4">
+                <i class="fas fa-calendar-alt me-3"></i>
+                مرحباً بك في تقويم المواعيد
+            </h1>
+            <p class="lead">نظم مواعيدك وأحداثك بسهولة واحترافية</p>
+            <hr class="my-4">
+            <p class="mb-4">الوقت الحالي: {{ current_time|date:"Y-m-d H:i" }}</p>
+            <a class="btn btn-light btn-lg" href="{% url 'add_event' %}" role="button">
+                <i class="fas fa-plus me-2"></i>إضافة حدث جديد
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Statistics Cards -->
+    <div class="col-md-6 mb-4">
+        <div class="card border-primary">
+            <div class="card-body text-center">
+                <div class="display-4 text-primary mb-3">
+                    <i class="fas fa-calendar-check"></i>
+                </div>
+                <h5 class="card-title">إجمالي الأحداث</h5>
+                <h2 class="text-primary">{{ total_events }}</h2>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 mb-4">
+        <div class="card border-success">
+            <div class="card-body text-center">
+                <div class="display-4 text-success mb-3">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <h5 class="card-title">الأحداث القادمة</h5>
+                <h2 class="text-success">{{ upcoming_count }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Today's Events -->
+    <div class="col-lg-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-calendar-day me-2"></i>
+                    أحداث اليوم
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if today_events %}
+                    {% for event in today_events %}
+                        <div class="border-bottom pb-3 mb-3">
+                            <h6 class="mb-1">
+                                <a href="{% url 'event_detail' event.id %}" class="text-decoration-none">
+                                    {{ event.title }}
+                                </a>
+                            </h6>
+                            <small class="text-muted">
+                                <i class="fas fa-clock me-1"></i>
+                                {{ event.start_datetime|date:"H:i" }} - {{ event.end_datetime|date:"H:i" }}
+                            </small>
+                            {% if event.location %}
+                                <br><small class="text-muted">
+                                    <i class="fas fa-map-marker-alt me-1"></i>
+                                    {{ event.location }}
+                                </small>
+                            {% endif %}
+                            <span class="badge bg-{{ event.priority|yesno:'danger,warning,secondary' }} ms-2">
+                                {{ event.get_priority_display }}
+                            </span>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center text-muted py-4">
+                        <i class="fas fa-calendar-times fa-3x mb-3"></i>
+                        <p>لا توجد أحداث اليوم</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Upcoming Events -->
+    <div class="col-lg-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0">
+                    <i class="fas fa-calendar-week me-2"></i>
+                    الأحداث القادمة (الأسبوع القادم)
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if upcoming_events %}
+                    {% for event in upcoming_events %}
+                        <div class="border-bottom pb-3 mb-3">
+                            <h6 class="mb-1">
+                                <a href="{% url 'event_detail' event.id %}" class="text-decoration-none">
+                                    {{ event.title }}
+                                </a>
+                            </h6>
+                            <small class="text-muted">
+                                <i class="fas fa-calendar me-1"></i>
+                                {{ event.start_datetime|date:"Y-m-d" }}
+                                <i class="fas fa-clock me-1 ms-2"></i>
+                                {{ event.start_datetime|date:"H:i" }}
+                            </small>
+                            {% if event.location %}
+                                <br><small class="text-muted">
+                                    <i class="fas fa-map-marker-alt me-1"></i>
+                                    {{ event.location }}
+                                </small>
+                            {% endif %}
+                            <span class="badge bg-{{ event.priority|yesno:'danger,warning,secondary' }} ms-2">
+                                {{ event.get_priority_display }}
+                            </span>
+                        </div>
+                    {% endfor %}
+                    <div class="text-center mt-3">
+                        <a href="{% url 'upcoming_events' %}" class="btn btn-outline-warning btn-sm">
+                            عرض جميع الأحداث القادمة
+                        </a>
+                    </div>
+                {% else %}
+                    <div class="text-center text-muted py-4">
+                        <i class="fas fa-calendar-plus fa-3x mb-3"></i>
+                        <p>لا توجد أحداث قادمة</p>
+                        <a href="{% url 'add_event' %}" class="btn btn-primary btn-sm">
+                            إضافة حدث جديد
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-bolt me-2"></i>
+                    إجراءات سريعة
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-3 mb-3">
+                        <a href="{% url 'add_event' %}" class="btn btn-primary btn-lg w-100">
+                            <i class="fas fa-plus fa-2x mb-2"></i>
+                            <br>إضافة حدث
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{% url 'event_list' %}" class="btn btn-info btn-lg w-100">
+                            <i class="fas fa-list fa-2x mb-2"></i>
+                            <br>جميع الأحداث
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{% url 'upcoming_events' %}" class="btn btn-warning btn-lg w-100">
+                            <i class="fas fa-clock fa-2x mb-2"></i>
+                            <br>الأحداث القادمة
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{% url 'event_list' %}?date={{ current_time|date:'Y-m-d' }}" class="btn btn-success btn-lg w-100">
+                            <i class="fas fa-calendar-day fa-2x mb-2"></i>
+                            <br>أحداث اليوم
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
